@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mikrometer Sekrup - Pembelajaran Interaktif</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes rgbGlow {
+      0% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.6); }
+      33% { box-shadow: 0 0 20px rgba(0, 255, 0, 0.6); }
+      66% { box-shadow: 0 0 20px rgba(0, 0, 255, 0.6); }
+      100% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.6); }
+    }
+
+    @keyframes textRgb {
+      0% { color: #ff0000; text-shadow: 0 0 10px rgba(255, 0, 0, 0.8); }
+      33% { color: #00ff00; text-shadow: 0 0 10px rgba(0, 255, 0, 0.8); }
+      66% { color: #0000ff; text-shadow: 0 0 10px rgba(0, 0, 255, 0.8); }
+      100% { color: #ff0000; text-shadow: 0 0 10px rgba(255, 0, 0, 0.8); }
+    }
+
+    .animate-gradient {
+      background: linear-gradient(270deg, var(--color-bg-start), var(--color-bg-mid), var(--color-bg-end));
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+    }
+
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .animate-pulse-custom {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .animate-slide-in-left {
+      animation: slideInLeft 0.6s ease-out forwards;
+    }
+
+    .animate-slide-in-right {
+      animation: slideInRight 0.6s ease-out forwards;
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .rgb-glow {
+      animation: rgbGlow 3s linear infinite;
+    }
+
+    .text-rgb {
+      animation: textRgb 3s linear infinite;
+    }
+
+    .nav-item {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-item::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--color-accent);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-item:hover::after {
+      width: 100%;
+    }
+
+    .card-interactive {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card-interactive:hover {
+      transform: translateY(-10px) scale(1.02);
+    }
+
+    .btn-primary {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-primary:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .micrometer-part {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .micrometer-part:hover {
+      filter: brightness(1.3);
+      transform: scale(1.1);
+    }
+
+    .quiz-option {
+      transition: all 0.3s ease;
+    }
+
+    .quiz-option:hover {
+      transform: translateX(10px);
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .measurement-display {
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="w-full min-h-full animate-gradient"></div>
+  <script>
+    const defaultConfig = {
+      main_title: "Mikrometer Sekrup",
+      subtitle: "Panduan Lengkap & Interaktif",
+      bg_color: "#0f0f23",
+      bg_mid_color: "#1a1a3e",
+      bg_end_color: "#16213e",
+      card_bg: "#1e1e3f",
+      text_color: "#e0e0e0",
+      accent_color: "#00d4ff",
+      accent_secondary: "#ff006e"
+    };
+
+    let config = {};
+
+    async function onConfigChange(newConfig) {
+      config = newConfig;
+      render();
+    }
+
+    function render() {
+      const mainTitle = config.main_title || defaultConfig.main_title;
+      const subtitle = config.subtitle || defaultConfig.subtitle;
+      const bgColor = config.bg_color || defaultConfig.bg_color;
+      const bgMidColor = config.bg_mid_color || defaultConfig.bg_mid_color;
+      const bgEndColor = config.bg_end_color || defaultConfig.bg_end_color;
+      const cardBg = config.card_bg || defaultConfig.card_bg;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const accentSecondary = config.accent_secondary || defaultConfig.accent_secondary;
+
+      document.documentElement.style.setProperty('--color-bg-start', bgColor);
+      document.documentElement.style.setProperty('--color-bg-mid', bgMidColor);
+      document.documentElement.style.setProperty('--color-bg-end', bgEndColor);
+      document.documentElement.style.setProperty('--color-card', cardBg);
+      document.documentElement.style.setProperty('--color-text', textColor);
+      document.documentElement.style.setProperty('--color-accent', accentColor);
+      document.documentElement.style.setProperty('--color-accent-secondary', accentSecondary);
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md" style="background: rgba(15, 15, 35, 0.8);">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+              <div class="flex items-center">
+                <span class="text-rgb font-bold text-xl">🔬 Mikrometer</span>
+              </div>
+              <div class="flex space-x-6">
+                <a href="#pengertian" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Pengertian</a>
+                <a href="#bagian" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Bagian</a>
+                <a href="#cara-pakai" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Cara Pakai</a>
+                <a href="#video" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Video</a>
+                <a href="#simulasi" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Simulasi</a>
+                <a href="#latihan" class="nav-item text-sm font-medium hover:text-rgb" style="color: ${textColor};">Latihan</a>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="pt-32 pb-20 px-4 relative overflow-hidden">
+          <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-10 left-10 w-64 h-64 rounded-full rgb-glow"></div>
+            <div class="absolute bottom-10 right-10 w-96 h-96 rounded-full rgb-glow" style="animation-delay: 1s;"></div>
+          </div>
+          <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="text-6xl font-bold mb-6 animate-fade-in-up text-rgb" style="animation-delay: 0.1s;">${mainTitle}</h1>
+            <p class="text-2xl mb-8 animate-fade-in-up" style="color: ${textColor}; animation-delay: 0.2s;">${subtitle}</p>
+            <div class="animate-fade-in-up" style="animation-delay: 0.3s;">
+              <a href="#pengertian" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg inline-block" style="background: ${accentColor}; color: ${bgColor};">
+                Mulai Belajar →
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pengertian Section -->
+        <section id="pengertian" class="py-20 px-4">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">📚 Pengertian Mikrometer Sekrup</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+              <div class="card-interactive p-8 rounded-2xl rgb-glow" style="background: ${cardBg};">
+                <h3 class="text-2xl font-semibold mb-4" style="color: ${accentColor};">Definisi</h3>
+                <p class="leading-relaxed" style="color: ${textColor};">
+                  Mikrometer sekrup adalah alat ukur presisi yang digunakan untuk mengukur dimensi benda dengan ketelitian hingga 0,01 mm (10 mikrometer). Alat ini bekerja berdasarkan prinsip ulir sekrup yang dapat mengubah gerakan rotasi menjadi gerakan linear.
+                </p>
+              </div>
+              <div class="card-interactive p-8 rounded-2xl rgb-glow" style="background: ${cardBg}; animation-delay: 0.2s;">
+                <h3 class="text-2xl font-semibold mb-4" style="color: ${accentColor};">Keunggulan</h3>
+                <ul class="space-y-3" style="color: ${textColor};">
+                  <li class="flex items-start">
+                    <span class="mr-3">✓</span>
+                    <span>Ketelitian tinggi hingga 0,01 mm</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="mr-3">✓</span>
+                    <span>Hasil pengukuran akurat dan presisi</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="mr-3">✓</span>
+                    <span>Mudah dibaca dan digunakan</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="mr-3">✓</span>
+                    <span>Cocok untuk industri manufaktur</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tujuan & Fungsi -->
+        <section class="py-20 px-4" style="background: rgba(255, 255, 255, 0.02);">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">🎯 Tujuan & Fungsi</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+              <div class="card-interactive p-6 rounded-xl text-center rgb-glow" style="background: ${cardBg};">
+                <div class="text-5xl mb-4 animate-float">📏</div>
+                <h3 class="text-xl font-semibold mb-3" style="color: ${accentColor};">Mengukur Ketebalan</h3>
+                <p class="text-sm" style="color: ${textColor};">Mengukur ketebalan benda tipis seperti pelat, lembaran logam, dan kertas tebal</p>
+              </div>
+              <div class="card-interactive p-6 rounded-xl text-center rgb-glow" style="background: ${cardBg}; animation-delay: 0.1s;">
+                <div class="text-5xl mb-4 animate-float" style="animation-delay: 0.5s;">⭕</div>
+                <h3 class="text-xl font-semibold mb-3" style="color: ${accentColor};">Mengukur Diameter</h3>
+                <p class="text-sm" style="color: ${textColor};">Mengukur diameter luar benda silinder seperti pipa, kawat, dan baut</p>
+              </div>
+              <div class="card-interactive p-6 rounded-xl text-center rgb-glow" style="background: ${cardBg}; animation-delay: 0.2s;">
+                <div class="text-5xl mb-4 animate-float" style="animation-delay: 1s;">🔍</div>
+                <h3 class="text-xl font-semibold mb-3" style="color: ${accentColor};">Presisi Tinggi</h3>
+                <p class="text-sm" style="color: ${textColor};">Memberikan hasil pengukuran dengan tingkat ketelitian yang sangat tinggi</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+       <section id="bagian" class="py-20 px-4">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold text-center mb-4 text-rgb">🔧 Komponen Instrumen</h2>
+    <p class="text-center mb-12 opacity-80" style="color: var(--color-text);">Kenali setiap bagian penting untuk akurasi pengukuran yang sempurna</p>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: var(--color-accent);">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-blue-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">⚓</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: var(--color-accent);">Anvil (Landasan)</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Bagian statis yang berfungsi sebagai penahan benda. Terbuat dari bahan yang sangat keras agar tidak mudah aus dan menjaga akurasi titik nol.
+        </p>
+      </div>
+
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: var(--color-accent-secondary);">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-pink-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">🚀</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: var(--color-accent-secondary);">Spindle (Poros)</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Batang silinder yang bergerak maju-mundur. Bagian inilah yang akan menjepit benda kerja dengan presisi tinggi melalui putaran thimble.
+        </p>
+      </div>
+
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: #fbbf24;">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-yellow-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">📊</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: #fbbf24;">Sleeve (Skala Utama)</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Tabung statis tempat angka skala utama (dalam mm) berada. Menjadi acuan dasar sebelum ditambahkan dengan angka pada skala nonius.
+        </p>
+      </div>
+
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: #a855f7;">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-purple-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">🔄</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: #a855f7;">Thimble (Putaran)</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Bagian yang diputar oleh jari. Memiliki skala nonius (0,01 mm). Satu putaran penuh thimble biasanya menggeser spindle sejauh 0,5 mm.
+        </p>
+      </div>
+
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: #22c55e;">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-green-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">⚙️</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: #22c55e;">Ratchet Stop</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Mekanisme pengaman yang berbunyi "klik". Berfungsi memastikan tekanan penjepitan stabil dan tidak merusak benda kerja atau alat.
+        </p>
+      </div>
+
+      <div class="card-interactive p-6 rounded-2xl border-l-4 rgb-glow group" style="background: var(--color-card); border-color: #64748b;">
+        <div class="flex items-center mb-4">
+          <div class="p-3 rounded-lg mr-4 bg-opacity-20 bg-gray-400 group-hover:scale-110 transition-transform">
+            <span class="text-2xl">🛡️</span>
+          </div>
+          <h3 class="text-xl font-bold" style="color: #94a3b8;">Frame (Rangka U)</h3>
+        </div>
+        <p class="text-sm leading-relaxed opacity-90" style="color: var(--color-text);">
+          Rangka kokoh berbentuk huruf U yang didesain tahan terhadap pemuaian panas, menjaga jarak anvil dan spindle tetap konsisten.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+        <!-- Cara Penggunaan -->
+        <section id="cara-pakai" class="py-20 px-4" style="background: rgba(255, 255, 255, 0.02);">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">📖 Cara Penggunaan</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+              <div class="space-y-6">
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">1</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Bersihkan Mikrometer</h3>
+                      <p class="text-sm" style="color: ${textColor};">Pastikan anvil dan spindle bersih dari kotoran atau debu</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">2</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Kalibrasi Nol</h3>
+                      <p class="text-sm" style="color: ${textColor};">Putar thimble hingga anvil dan spindle bertemu, pastikan skala menunjukkan angka 0</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">3</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Letakkan Benda</h3>
+                      <p class="text-sm" style="color: ${textColor};">Tempatkan benda di antara anvil dan spindle</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-6">
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">4</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Putar Ratchet</h3>
+                      <p class="text-sm" style="color: ${textColor};">Putar ratchet perlahan hingga terdengar bunyi 'klik' 2-3 kali</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">5</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Baca Skala</h3>
+                      <p class="text-sm" style="color: ${textColor};">Baca skala utama pada sleeve dan skala nonius pada thimble</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-interactive p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+                  <div class="flex items-start">
+                    <div class="text-3xl font-bold mr-4" style="color: ${accentColor};">6</div>
+                    <div>
+                      <h3 class="text-lg font-semibold mb-2" style="color: ${accentColor};">Hitung Hasil</h3>
+                      <p class="text-sm" style="color: ${textColor};">Jumlahkan skala utama + skala nonius = hasil pengukuran</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cara Pembacaan -->
+        <section class="py-20 px-4">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">🔢 Cara Pembacaan Skala</h2>
+            <div class="card-interactive p-8 rounded-2xl rgb-glow" style="background: ${cardBg};">
+              <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                  <h3 class="text-2xl font-semibold mb-4" style="color: ${accentColor};">Formula Pembacaan</h3>
+                  <div class="p-6 rounded-lg mb-6" style="background: rgba(0, 212, 255, 0.1); border: 2px solid ${accentColor};">
+                    <p class="text-xl font-bold text-center measurement-display" style="color: ${accentColor};">
+                      Hasil = Skala Utama + Skala Nonius
+                    </p>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <h4 class="font-semibold mb-2" style="color: ${accentColor};">Skala Utama (Sleeve)</h4>
+                      <p class="text-sm" style="color: ${textColor};">Baca angka pada garis horizontal sleeve yang terlihat. Setiap angka = 0,5 mm</p>
+                    </div>
+                    <div>
+                      <h4 class="font-semibold mb-2" style="color: ${accentColor};">Skala Nonius (Thimble)</h4>
+                      <p class="text-sm" style="color: ${textColor};">Baca angka pada thimble yang segaris dengan garis horizontal sleeve. Setiap angka = 0,01 mm</p>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="p-6 rounded-lg" style="background: rgba(255, 0, 110, 0.1); border: 2px solid ${accentSecondary};">
+                    <h4 class="font-semibold mb-4 text-center" style="color: ${accentSecondary};">Contoh Pembacaan</h4>
+                    <div class="space-y-3 text-sm" style="color: ${textColor};">
+                      <p>✦ Skala Utama: 7,5 mm</p>
+                      <p>✦ Skala Nonius: 0,28 mm</p>
+                      <div class="h-px my-4" style="background: ${textColor}; opacity: 0.3;"></div>
+                      <p class="text-lg font-bold text-center measurement-display" style="color: ${accentColor};">Hasil = 7,78 mm</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Video Pembelajaran -->
+        <section id="video" class="py-20 px-4" style="background: rgba(255, 255, 255, 0.02);">
+          <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">🎥 Video Pembelajaran</h2>
+            <div class="card-interactive rounded-2xl overflow-hidden rgb-glow" style="background: ${cardBg};">
+              <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/oZD85ivHrbs" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+              <div class="p-6">
+                <h3 class="text-xl font-semibold mb-2" style="color: ${accentColor};">Tutorial Lengkap Mikrometer Sekrup</h3>
+                <p style="color: ${textColor};">Pelajari cara menggunakan mikrometer sekrup dengan benar melalui video tutorial interaktif ini.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Simulasi Interaktif -->
+        <section id="simulasi" class="py-20 px-4">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">🎮 Simulasi Interaktif</h2>
+            <div class="card-interactive p-8 rounded-2xl rgb-glow" style="background: ${cardBg};">
+              <div class="text-center mb-8">
+                <p class="text-lg mb-4" style="color: ${textColor};">Gunakan slider untuk menyesuaikan pengukuran mikrometer</p>
+              </div>
+              <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                  <div class="mb-6">
+                    <label class="block mb-3 font-semibold" style="color: ${accentColor};">Skala Utama (mm)</label>
+                    <input type="range" id="mainScale" min="0" max="25" step="0.5" value="5" class="w-full h-3 rounded-lg appearance-none cursor-pointer" style="background: ${accentColor};">
+                    <div class="text-center mt-2">
+                      <span id="mainScaleValue" class="text-2xl font-bold measurement-display" style="color: ${accentColor};">5.0</span>
+                      <span style="color: ${textColor};"> mm</span>
+                    </div>
+                  </div>
+                  <div class="mb-6">
+                    <label class="block mb-3 font-semibold" style="color: ${accentColor};">Skala Nonius (0.01 mm)</label>
+                    <input type="range" id="vernier" min="0" max="50" step="1" value="25" class="w-full h-3 rounded-lg appearance-none cursor-pointer" style="background: ${accentSecondary};">
+                    <div class="text-center mt-2">
+                      <span id="vernierValue" class="text-2xl font-bold measurement-display" style="color: ${accentSecondary};">0.25</span>
+                      <span style="color: ${textColor};"> mm</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-center">
+                  <div class="p-8 rounded-xl text-center" style="background: rgba(0, 212, 255, 0.1); border: 3px solid ${accentColor};">
+                    <h3 class="text-xl font-semibold mb-4" style="color: ${accentColor};">Hasil Pengukuran</h3>
+                    <div id="totalMeasurement" class="text-5xl font-bold measurement-display mb-2 text-rgb">5.25</div>
+                    <div class="text-2xl" style="color: ${textColor};">mm</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Soal Latihan -->
+        <section id="latihan" class="py-20 px-4" style="background: rgba(255, 255, 255, 0.02);">
+          <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-rgb">✍️ Soal Latihan</h2>
+            <div id="quizContainer" class="space-y-6">
+              <!-- Quiz akan di-generate oleh JavaScript -->
+            </div>
+            <div class="text-center mt-8">
+              <button id="checkAnswers" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg" style="background: ${accentColor}; color: ${bgColor};">
+                Cek Jawaban
+              </button>
+              <div id="quizResult" class="mt-6 p-6 rounded-xl hidden" style="background: ${cardBg};">
+                <div class="text-3xl font-bold mb-2 text-rgb" id="scoreText"></div>
+                <p style="color: ${textColor};" id="resultMessage"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 px-4 text-center" style="background: rgba(0, 0, 0, 0.3);">
+          <p class="text-lg mb-2 text-rgb">🔬 Mikrometer Sekrup - Pembelajaran Interaktif</p>
+          <p style="color: ${textColor}; opacity: 0.7;">Dibuat dengan ❤️ untuk pendidikan Indonesia</p>
+        </footer>
+      `;
+
+      setupInteractions();
+    }
+
+    function setupInteractions() {
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const cardBg = config.card_bg || defaultConfig.card_bg;
+
+      // Micrometer parts info
+      const partInfo = {
+        anvil: {
+          title: 'Anvil (Landasan)',
+          desc: 'Bagian tetap yang berfungsi sebagai landasan atau penahan benda yang akan diukur. Anvil tidak bergerak saat pengukuran.'
+        },
+        spindle: {
+          title: 'Spindle (Poros Ukur)',
+          desc: 'Bagian yang bergerak maju-mundur saat thimble diputar. Spindle akan menekan benda yang diukur hingga bertemu dengan anvil.'
+        },
+        frame: {
+          title: 'Frame (Rangka)',
+          desc: 'Rangka berbentuk C atau U yang menghubungkan semua komponen mikrometer. Frame harus kuat untuk menjaga akurasi pengukuran.'
+        },
+        sleeve: {
+          title: 'Sleeve (Selongsong)',
+          desc: 'Bagian yang memiliki skala utama. Pada sleeve terdapat garis horizontal yang digunakan untuk membaca skala utama dalam satuan mm.'
+        },
+        thimble: {
+          title: 'Thimble (Bidal Putar)',
+          desc: 'Bagian yang diputar untuk menggerakkan spindle. Pada thimble terdapat skala nonius (vernier) dengan ketelitian 0,01 mm.'
+        },
+        ratchet: {
+          title: 'Ratchet (Pengunci)',
+          desc: 'Pengunci otomatis yang berbunyi klik saat tekanan sudah pas. Mencegah benda tertekan terlalu kuat yang dapat merusak hasil pengukuran.'
+        }
+      };
+
+      document.querySelectorAll('.micrometer-part').forEach(part => {
+        part.addEventListener('mouseenter', (e) => {
+          const partName = e.target.dataset.part;
+          const info = partInfo[partName];
+          const infoDiv = document.getElementById('part-info');
+          infoDiv.innerHTML = `
+            <div class="p-6 rounded-xl rgb-glow" style="background: ${cardBg};">
+              <h3 class="text-2xl font-semibold mb-3" style="color: ${accentColor};">${info.title}</h3>
+              <p class="leading-relaxed" style="color: ${textColor};">${info.desc}</p>
+            </div>
+          `;
+        });
+      });
+
+      // Simulasi slider
+      const mainScale = document.getElementById('mainScale');
+      const vernier = document.getElementById('vernier');
+      const mainScaleValue = document.getElementById('mainScaleValue');
+      const vernierValue = document.getElementById('vernierValue');
+      const totalMeasurement = document.getElementById('totalMeasurement');
+
+      function updateMeasurement() {
+        const main = parseFloat(mainScale.value);
+        const vern = parseFloat(vernier.value) * 0.01;
+        const total = (main + vern).toFixed(2);
+        
+        mainScaleValue.textContent = main.toFixed(1);
+        vernierValue.textContent = vern.toFixed(2);
+        totalMeasurement.textContent = total;
+      }
+
+      mainScale.addEventListener('input', updateMeasurement);
+      vernier.addEventListener('input', updateMeasurement);
+
+      // Quiz
+      const quizData = [
+        {
+          question: 'Apa tingkat ketelitian mikrometer sekrup?',
+          options: ['0,1 mm', '0,01 mm', '0,001 mm', '1 mm'],
+          correct: 1
+        },
+        {
+          question: 'Bagian mikrometer yang bergerak saat thimble diputar adalah?',
+          options: ['Anvil', 'Frame', 'Spindle', 'Sleeve'],
+          correct: 2
+        },
+        {
+          question: 'Skala utama pada mikrometer terletak pada bagian?',
+          options: ['Thimble', 'Sleeve', 'Ratchet', 'Anvil'],
+          correct: 1
+        },
+        {
+          question: 'Fungsi ratchet pada mikrometer adalah?',
+          options: ['Mengukur benda', 'Membaca skala', 'Mencegah tekanan berlebih', 'Memutar spindle'],
+          correct: 2
+        },
+        {
+          question: 'Jika skala utama menunjukkan 8,5 mm dan skala nonius 0,32 mm, hasil pengukurannya adalah?',
+          options: ['8,82 mm', '8,18 mm', '8,50 mm', '8,32 mm'],
+          correct: 0
+        }
+      ];
+
+      const quizContainer = document.getElementById('quizContainer');
+      quizData.forEach((q, index) => {
+        const quizCard = document.createElement('div');
+        quizCard.className = 'card-interactive p-6 rounded-xl rgb-glow';
+        quizCard.style.background = cardBg;
+        quizCard.innerHTML = `
+          <h3 class="text-lg font-semibold mb-4" style="color: ${accentColor};">Soal ${index + 1}</h3>
+          <p class="mb-4" style="color: ${textColor};">${q.question}</p>
+          <div class="space-y-3">
+            ${q.options.map((opt, i) => `
+              <label class="quiz-option flex items-center p-3 rounded-lg cursor-pointer" style="background: rgba(255, 255, 255, 0.05);">
+                <input type="radio" name="q${index}" value="${i}" class="mr-3">
+                <span style="color: ${textColor};">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        quizContainer.appendChild(quizCard);
+      });
+
+      document.getElementById('checkAnswers').addEventListener('click', () => {
+        let score = 0;
+        quizData.forEach((q, index) => {
+          const selected = document.querySelector(`input[name="q${index}"]:checked`);
+          if (selected && parseInt(selected.value) === q.correct) {
+            score++;
+          }
+        });
+
+        const percentage = (score / quizData.length * 100).toFixed(0);
+        const resultDiv = document.getElementById('quizResult');
+        const scoreText = document.getElementById('scoreText');
+        const resultMessage = document.getElementById('resultMessage');
+
+        scoreText.textContent = `Skor: ${score}/${quizData.length} (${percentage}%)`;
+        
+        if (percentage >= 80) {
+          resultMessage.textContent = '🎉 Luar biasa! Anda sangat memahami mikrometer sekrup!';
+        } else if (percentage >= 60) {
+          resultMessage.textContent = '👍 Bagus! Terus tingkatkan pemahaman Anda!';
+        } else {
+          resultMessage.textContent = '💪 Jangan menyerah! Pelajari kembali materi dan coba lagi!';
+        }
+
+        resultDiv.classList.remove('hidden');
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // Smooth scroll for navigation
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    // Element SDK Integration
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.bg_color || defaultConfig.bg_color, set: (v) => { config.bg_color = v; window.elementSdk.setConfig({ bg_color: v }); } },
+            { get: () => config.card_bg || defaultConfig.card_bg, set: (v) => { config.card_bg = v; window.elementSdk.setConfig({ card_bg: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+            { get: () => config.accent_secondary || defaultConfig.accent_secondary, set: (v) => { config.accent_secondary = v; window.elementSdk.setConfig({ accent_secondary: v }); } }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle]
+        ])
+      });
+
+      config = window.elementSdk.config;
+    }
+
+    // Initial render
+    render();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ba8cf85d388fe86',t:'MTc2Nzg0NTA2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
